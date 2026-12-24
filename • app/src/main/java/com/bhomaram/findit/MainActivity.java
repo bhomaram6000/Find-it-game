@@ -1,14 +1,17 @@
 package com.bhomaram.findit;
 
+import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -17,7 +20,7 @@ import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
     private WebView webView;
     private RewardedAd rewardedAd;
     private final String BANNER_ID = "ca-app-pub-3315063551200886/1030517075";
@@ -27,25 +30,33 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        FrameLayout root = new FrameLayout(this);
+        try {
+            FrameLayout root = new FrameLayout(this);
 
-        webView = new WebView(this);
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        webView.setWebViewClient(new WebViewClient());
-        webView.addJavascriptInterface(new AdBridge(), "AndroidAds");
-        webView.loadUrl("file:///android_asset/index.html");
+            webView = new WebView(this);
+            WebSettings settings = webView.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setDomStorageEnabled(true);
+            settings.setAllowFileAccess(true);
+            settings.setMediaPlaybackRequiresUserGesture(false);
+            webView.setWebViewClient(new WebViewClient());
+            webView.addJavascriptInterface(new AdBridge(), "AndroidAds");
+            webView.loadUrl("file:///android_asset/index.html");
 
-        root.addView(webView, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
+            root.addView(webView, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+            ));
 
-        setContentView(root);
+            setContentView(root);
 
+            new Handler(Looper.getMainLooper()).postDelayed(() -> initAds(root), 1500);
+        } catch (Throwable t) {
+            Toast.makeText(this, "Error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void initAds(FrameLayout root) {
         try {
             MobileAds.initialize(this, status -> loadRewardedAd());
 
@@ -60,8 +71,8 @@ public class MainActivity extends AppCompatActivity {
                     Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
             );
             root.addView(adView, bannerParams);
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (Throwable t) {
+            t.printStackTrace();
         }
     }
 
@@ -79,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
                     rewardedAd = null;
                 }
             });
-        } catch (Exception e) {
+        } catch (Throwable t) {
             rewardedAd = null;
         }
     }
