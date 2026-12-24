@@ -1,6 +1,5 @@
 package com.bhomaram.findit;
 
-import android.app.Activity;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.webkit.JavascriptInterface;
@@ -9,6 +8,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -17,7 +17,7 @@ import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
-public class MainActivity extends Activity {
+public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private RewardedAd rewardedAd;
     private final String BANNER_ID = "ca-app-pub-3315063551200886/1030517075";
