@@ -27,8 +27,6 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        MobileAds.initialize(this, status -> loadRewardedAd());
-
         FrameLayout root = new FrameLayout(this);
 
         webView = new WebView(this);
@@ -41,41 +39,49 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AdBridge(), "AndroidAds");
         webView.loadUrl("file:///android_asset/index.html");
 
-        FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(
+        root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
-        );
-        root.addView(webView, webParams);
-
-        AdView adView = new AdView(this);
-        adView.setAdUnitId(BANNER_ID);
-        adView.setAdSize(AdSize.BANNER);
-        AdRequest adRequest = new AdRequest.Builder().build();
-        adView.loadAd(adRequest);
-
-        FrameLayout.LayoutParams bannerParams = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
-        );
-        root.addView(adView, bannerParams);
+        ));
 
         setContentView(root);
+
+        try {
+            MobileAds.initialize(this, status -> loadRewardedAd());
+
+            AdView adView = new AdView(this);
+            adView.setAdUnitId(BANNER_ID);
+            adView.setAdSize(AdSize.BANNER);
+            adView.loadAd(new AdRequest.Builder().build());
+
+            FrameLayout.LayoutParams bannerParams = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
+            );
+            root.addView(adView, bannerParams);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void loadRewardedAd() {
-        AdRequest adRequest = new AdRequest.Builder().build();
-        RewardedAd.load(this, REWARDED_ID, adRequest, new RewardedAdLoadCallback() {
-            @Override
-            public void onAdLoaded(@NonNull RewardedAd ad) {
-                rewardedAd = ad;
-            }
+        try {
+            AdRequest adRequest = new AdRequest.Builder().build();
+            RewardedAd.load(this, REWARDED_ID, adRequest, new RewardedAdLoadCallback() {
+                @Override
+                public void onAdLoaded(@NonNull RewardedAd ad) {
+                    rewardedAd = ad;
+                }
 
-            @Override
-            public void onAdFailedToLoad(@NonNull LoadAdError error) {
-                rewardedAd = null;
-            }
-        });
+                @Override
+                public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                    rewardedAd = null;
+                }
+            });
+        } catch (Exception e) {
+            rewardedAd = null;
+        }
     }
 
     public class AdBridge {
@@ -105,4 +111,3 @@ public class MainActivity extends Activity {
         }
     }
 }
-
