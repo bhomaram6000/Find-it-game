@@ -22,6 +22,38 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Fix AndroidManifest Automatically
+        run: |
+          python3 -c '
+          xml = """<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android""" + """.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+              <application
+                  android:allowBackup="true"
+                  android:hardwareAccelerated="true"
+                  android:label="Spot It! - Hidden Difference"
+                  android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+                  android:usesCleartextTraffic="true">
+                  <meta-data
+                      android:name="com.google.android.gms.ads.APPLICATION_ID"
+                      android:value="ca-app-pub-3315063551200886~6837056725" />
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:exported="true"
+                      android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>"""
+          open("app/src/main/AndroidManifest.xml", "w").write(xml)
+          '
+
       - name: Create Release Keystore
         run: |
           keytool -genkeypair -v -keystore release.keystore -alias finditkey -keyalg RSA -keysize 2048 -validity 10000 -storepass FindIt2026 -keypass FindIt2026 -dname "CN=Bhoma Ram, OU=Dev, O=FindIt, L=Jaipur, S=Rajasthan, C=IN"
