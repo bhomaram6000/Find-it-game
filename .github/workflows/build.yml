@@ -1,0 +1,44 @@
+name: Build Play Store AAB
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Create Release Keystore
+        run: |
+          keytool -genkeypair -v -keystore release.keystore -alias finditkey -keyalg RSA -keysize 2048 -validity 10000 -storepass FindIt2026 -keypass FindIt2026 -dname "CN=Bhoma Ram, OU=Dev, O=FindIt, L=Jaipur, S=Rajasthan, C=IN"
+
+      - name: Build Signed AAB & APK
+        run: |
+          gradle bundleRelease assembleRelease \
+            -Pandroid.injected.signing.store.file=$PWD/release.keystore \
+            -Pandroid.injected.signing.store.password=FindIt2026 \
+            -Pandroid.injected.signing.key.alias=finditkey \
+            -Pandroid.injected.signing.key.password=FindIt2026
+
+      - name: Upload Play Store AAB & Keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayStore-FindIt-Files
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/apk/release/app-release.apk
+            release.keystore
