@@ -22,11 +22,42 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Fix AndroidManifest Automatically
+      - name: Generate Clean App Files
         run: |
-          python3 -c '
-          xml = """<?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android""" + """.com/apk/res/android">
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.bhomaram.findit'
+              compileSdk 35
+              defaultConfig {
+                  applicationId "com.bhomaram.findit"
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName "1.0"
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'androidx.work:work-runtime:2.9.1'
+              implementation 'com.google.android.gms:play-services-ads:23.6.0'
+          }
+          EOF
+
+          printf '<?xml version="1.0" encoding="utf-8"?>\n' > app/src/main/AndroidManifest.xml
+          printf '<manifest xmlns:android="http://schemas.android%s">\n' '.com/apk/res/android' >> app/src/main/AndroidManifest.xml
+          cat << 'EOF' >> app/src/main/AndroidManifest.xml
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="android.permission.VIBRATE" />
@@ -34,7 +65,7 @@ jobs:
                   android:allowBackup="true"
                   android:hardwareAccelerated="true"
                   android:label="Spot It! - Hidden Difference"
-                  android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+                  android:theme="@style/Theme.AppCompat.NoActionBar"
                   android:usesCleartextTraffic="true">
                   <meta-data
                       android:name="com.google.android.gms.ads.APPLICATION_ID"
@@ -50,9 +81,8 @@ jobs:
                       </intent-filter>
                   </activity>
               </application>
-          </manifest>"""
-          open("app/src/main/AndroidManifest.xml", "w").write(xml)
-          '
+          </manifest>
+          EOF
 
       - name: Create Release Keystore
         run: |
