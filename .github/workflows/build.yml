@@ -24,6 +24,7 @@ jobs:
 
       - name: Setup Clean Project & App Icon
         run: |
+          rm -rf app/src/main/res/mipmap-*
           mkdir -p app/src/main/java/com/bhomaram/findit app/src/main/assets app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi
 
           if [ -f "play_store_512.png" ]; then
@@ -50,7 +51,46 @@ jobs:
 
           printf 'plugins { id "com.android.application" version "8.7.2" apply false }\n' > build.gradle
 
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://android.com">\n<uses-permission android:name="android.permission.INTERNET" />\n<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n<uses-permission android:name="android.permission.VIBRATE" />\n<application android:allowBackup="true" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="Spot It! - Hidden Difference" android:theme="@style/Theme.AppCompat.NoActionBar" android:usesCleartextTraffic="true">\n<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3315063551200886~6837056725" />\n<activity android:name=".MainActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true" android:screenOrientation="portrait">\n<intent-filter>\n<action android:name="android.intent.action.MAIN" />\n<category android:name="android.intent.category.LAUNCHER" />\n</intent-filter>\n</activity>\n</application>\n</manifest>\n' > app/src/main/AndroidManifest.xml
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com"
+              xmlns:tools="http://android.com">
+
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+
+              <application
+                  android:allowBackup="true"
+                  android:hardwareAccelerated="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:label="Spot It! - Hidden Difference"
+                  android:theme="@style/Theme.AppCompat.NoActionBar"
+                  android:usesCleartextTraffic="true">
+
+                  <meta-data
+                      android:name="com.google.android.gms.ads.APPLICATION_ID"
+                      android:value="ca-app-pub-3315063551200886~6837056725" />
+
+                  <property
+                      android:name="android.adservices.AD_SERVICES_CONFIG"
+                      android:resource="@xml/gma_ad_services_config"
+                      tools:replace="android:resource" />
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:exported="true"
+                      android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
 
           printf 'plugins { id "com.android.application" }\nandroid {\nnamespace "com.bhomaram.findit"\ncompileSdk 35\ndefaultConfig { applicationId "com.bhomaram.findit"; minSdk 23; targetSdk 35; versionCode 1; versionName "1.0" }\nbuildTypes { release { minifyEnabled false } }\ncompileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }\n}\ndependencies { implementation "androidx.appcompat:appcompat:1.7.0"; implementation "androidx.work:work-runtime:2.9.1"; implementation "com.google.android.gms:play-services-ads:23.6.0" }\n' > app/build.gradle
 
