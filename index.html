@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#101522">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FIND IT! - Spot the Difference</title>
+<style>
+:root{--bg:#0b1020;--card:#171f32;--card2:#202b41;--accent:#ffca55;--text:#f5f7ff;--muted:#98a6bd;--green:#42d69b;--red:#ff6577;--border:#303e57;--blue:#70a8ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% -10%,#253451 0%,transparent 40%),var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh;min-height:100dvh;padding-bottom:calc(70px + env(safe-area-inset-bottom));overflow-x:hidden}
+button{border:0;cursor:pointer;font-size:14px;font-weight:bold;border-radius:12px;padding:13px 15px;touch-action:manipulation;transition:transform .15s,opacity .15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}
+.screen{display:none;min-height:calc(100vh - 70px);min-height:calc(100dvh - 70px - env(safe-area-inset-bottom));padding:18px 15px 25px;max-width:650px;margin:auto}
+.screen.active{display:flex;flex-direction:column}
+.logo{font-size:68px;text-align:center;margin-top:38px;filter:drop-shadow(0 0 15px #ffca5555)}
+h1{font-size:36px;text-align:center;color:var(--accent);letter-spacing:3px;margin:17px 0 10px}
+.subtitle{text-align:center;color:var(--muted);line-height:1.7;margin-bottom:25px;font-size:14px}
+.primary{background:linear-gradient(135deg,#ffdc7b,#ffb938);color:#20202a;width:100%;margin-top:12px;box-shadow:0 5px 18px #ffca5522}
+.secondary{background:var(--card2);color:white;width:100%;border:1px solid var(--border)}.danger{background:#512737;border-color:#713447}
+.level-progress{background:linear-gradient(145deg,#1d2940,#141c2d);padding:17px;border-radius:17px;margin:8px 0 15px;border:1px solid var(--border)}
+.level-progress p{display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px;color:var(--muted)}
+.progress-track{width:100%;height:9px;background:#303b50;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#38c98d,#76e8b5);transition:width .3s}
+.level-card{background:linear-gradient(145deg,#1d2940,#151d2e);border:1px solid var(--border);border-radius:15px;padding:15px;margin:7px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.level-card.locked{opacity:.48;border-style:dashed}.level-info{min-width:0}.level-info strong{font-size:13px;line-height:1.5}.level-info p{color:var(--muted);font-size:11px;margin-top:5px}
+.level-card button{background:var(--accent);color:#222;white-space:nowrap;min-width:75px;padding:10px;font-size:11px}.level-card.locked button{background:#303c52;color:#fff}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:14px}
+.topbar h2{font-size:14px;color:var(--accent);text-align:center;flex:1}.topbar button{padding:10px;font-size:11px;white-space:nowrap}
+.progress-info{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px}
+.hearts{color:var(--red);font-size:17px;letter-spacing:2px}
+.picture-label{font-size:11px;color:var(--muted);margin:10px 0 7px;font-weight:bold;letter-spacing:1px}
+.picture-wrap{width:100%;aspect-ratio:4/3;background:#202a3c;overflow:hidden;border-radius:13px;position:relative;border:2px solid #39465d;touch-action:manipulation}
+.picture-inner{width:100%;height:100%;position:relative;transform:scale(1);transform-origin:center;transition:transform .2s}
+.picture-inner img{width:100%;height:100%;display:block;object-fit:fill;user-select:none;-webkit-user-drag:none;pointer-events:none;opacity:0;transition:opacity .2s}
+.picture-inner img.loaded{opacity:1}.marker-layer{position:absolute;inset:0;pointer-events:none}
+.loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--muted);font-size:12px;z-index:2;text-align:center;padding:12px}
+.spinner{width:30px;height:30px;border:3px solid #526078;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}.retry-button{background:var(--accent);color:#222;padding:9px 14px}
+.marker{position:absolute;width:35px;height:35px;border:3px solid var(--green);border-radius:50%;transform:translate(-50%,-50%);background:#42d69b33;box-shadow:0 0 12px #42d69b99}
+.hint-ring{position:absolute;width:45px;height:45px;border:3px dashed var(--accent);border-radius:50%;transform:translate(-50%,-50%);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(.8)}50%{transform:translate(-50%,-50%) scale(1.2)}}
+.wrong-marker{position:absolute;transform:translate(-50%,-50%);color:var(--red);font-size:28px;font-weight:bold;text-shadow:0 0 8px #000}
+.game-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0}
+.game-controls button{padding:13px 4px;background:var(--card2);color:white;border:1px solid var(--border);font-size:12px}
+#watchHintButton{background:#263b59;border-color:#55749e;color:#fff}
+.message{text-align:center;min-height:22px;color:var(--accent);font-size:12px;margin:8px 0;line-height:1.5}
+.result-icon{font-size:65px;text-align:center;margin-top:45px}.result-title{text-align:center;font-size:30px;margin:15px 0;color:var(--accent)}
+.result-text{text-align:center;color:var(--muted);line-height:1.7;margin-bottom:20px;font-size:14px}
+.stars{text-align:center;color:var(--accent);font-size:35px;letter-spacing:8px;margin:10px 0}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}.modal-box{background:linear-gradient(145deg,#202d45,#141d30);border:1px solid var(--border);border-radius:18px;padding:22px;width:100%;max-width:430px;max-height:80vh;overflow-y:auto}
+.modal-box h2{color:var(--accent);margin-bottom:15px;font-size:20px}.modal-box p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:12px}
+.ad-banner{position:fixed;bottom:0;left:0;width:100%;min-height:60px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:#182235;border-top:1px solid #344158;display:flex;align-items:center;justify-content:center;color:#8998b0;font-size:10px;z-index:10;text-align:center}
+.confetti{position:fixed;top:-15px;width:9px;height:14px;z-index:120;pointer-events:none;animation:fall 2.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg);opacity:0}}
+@media(min-width:600px){.screen{padding-top:28px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<section id="homeScreen" class="screen active">
+<div class="logo">🔎</div><h1>FIND IT!</h1>
+<p class="subtitle">SPOT THE DIFFERENCE<br>Find all hidden changes in every level.</p>
+<button class="primary" onclick="showScreen('levelScreen')">▶ PLAY NOW</button>
+<button class="secondary" style="margin-top:12px" onclick="showInstructions()">HOW TO PLAY</button>
+<button class="secondary" style="margin-top:12px" onclick="openPrivacy()">🔒 PRIVACY POLICY</button>
+<p style="text-align:center;color:#738198;font-size:11px;margin-top:25px">FIND IT! · VERSION 4.0</p>
+</section>
+<section id="levelScreen" class="screen">
+<h1>LEVELS</h1><p class="subtitle">Complete each challenge to unlock the next!</p>
+<div class="level-progress">
+<p><span>UNLOCKED LEVELS</span><strong id="unlockText">1 / 23</strong></p>
+<div class="progress-track"><div class="progress-fill" id="levelProgressFill"></div></div>
+<p style="margin-top:10px;margin-bottom:0"><span>COMPLETED LEVELS</span><strong id="completedText">0 / 23</strong></p>
+</div>
+<div id="levelList"></div>
+<button class="secondary" style="margin-top:15px" onclick="showScreen('homeScreen')">← BACK HOME</button>
+<button class="secondary danger" style="margin-top:10px" onclick="resetProgress()">RESET ALL PROGRESS</button>
+</section>
+<section id="gameScreen" class="screen">
+<div class="topbar">
+<button class="secondary" onclick="showScreen('levelScreen')">← BACK</button><h2 id="levelTitle">LEVEL 1</h2>
+<button class="secondary" onclick="pauseGame()">⏸</button><button class="secondary" id="soundButton" onclick="toggleMute()">🔊</button>
+</div>
+<div class="progress-info"><span>DIFFERENCES FOUND</span><span id="progressText">0 / 5</span></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div class="progress-info" style="margin-top:8px"><span id="hearts" class="hearts">♥ ♥ ♥</span><span id="hintCount">💡 FREE HINT (1)</span></div>
+<p class="picture-label">PICTURE A</p>
+<div class="picture-wrap" id="pictureA"><div class="loader" id="loaderA"><div class="spinner"></div><span>Loading...</span></div><div class="picture-inner"><img id="imageA" alt="Picture A"><div class="marker-layer"></div></div></div>
+<p class="picture-label">PICTURE B</p>
+<div class="picture-wrap" id="pictureB"><div class="loader" id="loaderB"><div class="spinner"></div><span>Loading...</span></div><div class="picture-inner"><img id="imageB" alt="Picture B"><div class="marker-layer"></div></div></div>
+<p class="message" id="message">Tap the differences in either picture!</p>
+<div class="game-controls">
+<button id="hintButton" onclick="useHint()">💡 FREE HINT (1)</button>
+<button id="watchHintButton" onclick="watchAdForHint()">▶ WATCH AD + HINT</button>
+<button onclick="toggleZoom()">🔍 ZOOM</button>
+<button onclick="resetLevel()">↻ RESET</button>
+</div>
+</section>
+<section id="resultScreen" class="screen">
+<div class="result-icon" id="resultIcon">🏆</div><h2 class="result-title" id="resultTitle">YOU WON!</h2>
+<div class="stars" id="starDisplay">★★★</div><p class="result-text" id="resultText"></p>
+<button class="primary" id="nextButton" onclick="playNext()">NEXT LEVEL →</button>
+<button class="secondary" style="margin-top:12px" onclick="startLevel(currentLevel)">PLAY AGAIN</button>
+<button class="secondary" style="margin-top:12px" onclick="showScreen('levelScreen')">LEVEL SELECT</button>
+<button class="secondary" style="margin-top:12px" onclick="showScreen('homeScreen')">HOME</button>
+</section>
+<div class="modal" id="pauseModal"><div class="modal-box">
+<h2>⏸ GAME PAUSED</h2><p>Your progress is saved on this device.</p>
+<button class="primary" onclick="resumeGame()">▶ RESUME GAME</button>
+<button class="secondary" style="margin-top:10px" onclick="restartFromPause()">↻ RESTART LEVEL</button>
+<button class="secondary" style="margin-top:10px" onclick="leavePausedGame()">LEVEL SELECT</button>
+</div></div>
+<div class="modal" id="privacyModal"><div class="modal-box">
+<h2>🔒 Privacy Policy</h2><p><strong>FIND IT! - Spot the Difference</strong></p>
+<p>This game provides a spot-the-difference experience.</p>
+<p><strong>Personal Information:</strong><br>The basic game does not intentionally collect personal information.</p>
+<p><strong>Game Data:</strong><br>Game progress and sound preferences are stored locally using browser localStorage.</p>
+<p><strong>Internet:</strong><br>Images may load from external URLs. Offline use requires locally available images or suitable caching.</p>
+<p><strong>Advertisements:</strong><br>Ads are not active in this HTML preview. The banner is a placeholder. If AdMob or analytics are added, update this policy to describe their data practices.</p>
+<p><strong>Developer:</strong><br>BHOMA RAM</p>
+<p><strong>Contact:</strong><br><a href="mailto:bhomabmr2006@gmail.com" style="color:#ffca55">bhomabmr2006@gmail.com</a></p>
+<button class="primary" onclick="closePrivacy()">CLOSE</button>
+</div></div>
+<div class="ad-banner">BANNER AD SPACE · AdMob integration required</div>
+<script>
+const levels = {
+1:{title:"COZY LIVING ROOM",imageA:"https://i.ibb.co/CKmbVwdn/file-0000000088389208a68cfc212175e90a.png",imageB:"https://i.ibb.co/5grJHQ9p/file-00000000967c9208b004a3d2c7ce91df.png",differences:[{x:68,y:23},{x:53,y:52},{x:68,y:52},{x:83,y:43},{x:63,y:88}]},
+2:{title:"INDIAN KITCHEN",imageA:"https://i.ibb.co/C3SPs6xk/file-0000000025809208b2321a78513b9e78.png",imageB:"https://i.ibb.co/t9Y3pzw/file-00000000cd9492118d8ca12bdaf2a606.png",differences:[{x:8,y:12},{x:59,y:18},{x:38,y:41},{x:44,y:41},{x:93,y:35},{x:14,y:92},{x:7,y:86}]},
+3:{title:"BEAUTIFUL PARK",imageA:"https://i.ibb.co/m5wLhCqv/image-3857c1b5.jpg",imageB:"https://i.ibb.co/d4KcsZ9R/image-528eb613.jpg",differences:[{x:15.5,y:35.2},{x:86.5,y:52.1},{x:82,y:86},{x:91.6,y:80.5},{x:62.7,y:11.7}]},
+4:{title:"BEAUTIFUL GARDEN",imageA:"https://i.ibb.co/jvD6BZ1p/image-acae4b.jpg",imageB:"https://i.ibb.co/tTy18WL2/image-85019e5.jpg",differences:[{x:12.2,y:42.1},{x:24.6,y:70.4},{x:41.5,y:88.7},{x:93,y:30},{x:93.3,y:56.9}]},
+5:{title:"BEAUTIFUL RIVER",imageA:"https://i.ibb.co/6J7FR3J4/image-9cf55c13.jpg",imageB:"https://i.ibb.co/YTt7n7Z9/image-242ed07.jpg",differences:[{x:23.2,y:8.7},{x:11.1,y:84.2},{x:44.2,y:79.8},{x:87.3,y:86},{x:91.6,y:88}]},
+6:{title:"LEVEL 6",imageA:"https://i.ibb.co/S46VZTbW/1a-1.jpg",imageB:"https://i.ibb.co/0j4JhJ1Q/1b-1.jpg",differences:[{x:47,y:52},{x:91,y:65},{x:15,y:86},{x:26,y:62},{x:49,y:24}]},
+7:{title:"CHAAT CORNER",imageA:"https://i.ibb.co/jSM8SZW/2a-1.jpg",imageB:"https://i.ibb.co/C55NJJ3N/2b-1.jpg",differences:[{x:6.5,y:64.2},{x:42.3,y:64.6},{x:74.7,y:43.3},{x:50.5,y:92.2},{x:88.5,y:95.1}]},
+8:{title:"LONDON STREET",imageA:"https://i.ibb.co/dsrNhW1z/3a-1.jpg",imageB:"https://i.ibb.co/NGBLPVD/3b-1.jpg",differences:[{x:43.5,y:61},{x:30.4,y:63.4},{x:65.8,y:37.2},{x:82.7,y:78.2},{x:19.1,y:92.4}]},
+9:{title:"BEAUTIFUL KITCHEN",imageA:"https://i.ibb.co/bgwf0B2N/4a-1.jpg",imageB:"https://i.ibb.co/m583Rmfg/4b-1.jpg",differences:[{x:11.3,y:64},{x:54.9,y:45},{x:25.2,y:71.3},{x:95.8,y:66.8},{x:49.9,y:60.1}]},
+10:{title:"TOY STORE",imageA:"https://i.ibb.co/5hLwML10/5a-1.jpg",imageB:"https://i.ibb.co/4nwjbc3k/5b-1.jpg",differences:[{x:24.7,y:83.8},{x:77.8,y:78.1},{x:17.9,y:98},{x:39.3,y:96.6}]},
+11:{title:"INDIAN MARKET",imageA:"https://i.ibb.co/GSMvjks/6a-1.jpg",imageB:"https://i.ibb.co/39P9V4RK/6b-1.jpg",differences:[{x:52.4,y:56.5},{x:89.5,y:41.4},{x:61.2,y:56.5},{x:86.1,y:84.2},{x:62.3,y:77.2}]},
+12:{title:"BEAUTIFUL BEACH",imageA:"https://i.ibb.co/ZpP2Vf3W/7a-1.jpg",imageB:"https://i.ibb.co/tM3tmNcH/7b-1.jpg",differences:[{x:18.2,y:42.5},{x:63.8,y:37.3},{x:16.3,y:74.5},{x:24.7,y:61.3},{x:61.8,y:92.5}]},
+13:{title:"BEAUTIFUL GARDEN",imageA:"https://i.ibb.co/YFqjZVLX/8a.png",imageB:"https://i.ibb.co/VYNDNyQy/8b.png",differences:[{x:71,y:22},{x:43,y:30},{x:77,y:14},{x:49,y:80},{x:78,y:49}]},
+14:{title:"BEAUTIFUL RIVER",imageA:"https://i.ibb.co/Ld85fPJk/9a.png",imageB:"https://i.ibb.co/p6t94ywD/9b.png",differences:[{x:18.5,y:22.4},{x:29,y:10.8},{x:85.3,y:30.6},{x:54,y:37},{x:24,y:65},{x:9,y:84},{x:65,y:32}]},
+15:{title:"CAR AND ROAD",imageA:"https://i.ibb.co/DHk4Z4GH/10a.png",imageB:"https://i.ibb.co/Tqv2ZVPQ/10b.png",differences:[{x:9.2,y:25.2},{x:70.7,y:14.9},{x:93.2,y:27},{x:75.1,y:65.9},{x:19.2,y:81.4}]},
+16:{title:"UK LONDON",imageA:"https://i.ibb.co/JWSC3gpD/11a.png",imageB:"https://i.ibb.co/BKfP3mgc/11b.png",differences:[{x:18,y:20},{x:35,y:11},{x:87.5,y:14.5},{x:32.5,y:62},{x:70,y:62}]},
+17:{title:"USA KITCHEN",imageA:"https://i.ibb.co/tMnQVp1m/12a.png",imageB:"https://i.ibb.co/4ZHRjm9t/12b.png",differences:[{x:27.5,y:14.5},{x:14,y:14},{x:29,y:42},{x:47.5,y:44},{x:52.5,y:69.5}]},
+18:{title:"COTTAGE GARDEN",imageA:"https://i.ibb.co/chv5rSmY/13a.png",imageB:"https://i.ibb.co/vCMZC4WN/13b.png",differences:[{x:15.5,y:13},{x:53,y:24},{x:21,y:71.5},{x:54,y:79},{x:89,y:71.5}]},
+19:{title:"HAPPY FARM",imageA:"https://i.ibb.co/Tx5dM0Xx/14a.png",imageB:"https://i.ibb.co/v61PkZKX/14b.png",differences:[{x:17,y:12},{x:37,y:22},{x:37,y:70},{x:73,y:87},{x:76,y:7}]},
+20:{title:"FRUIT SELLER",imageA:"https://i.ibb.co/d4z7dzH9/15a.png",imageB:"https://i.ibb.co/60Y9BJkL/15b.png",differences:[{x:49,y:10},{x:14,y:10.5},{x:49,y:41},{x:14,y:70},{x:72,y:56}]},
+21:{title:"AMAZING ZOO",imageA:"https://i.ibb.co/PZQQ9f9Q/16a.png",imageB:"https://i.ibb.co/9mj4R7gy/16b.png",differences:[{x:16,y:9},{x:29,y:48},{x:57.5,y:58},{x:80.5,y:81},{x:94,y:85}]},
+22:{title:"AMAZING ZOO",imageA:"https://i.ibb.co/VpcgdMq4/17a.png",imageB:"https://i.ibb.co/RnywSXz/17b.png",differences:[{x:16,y:8},{x:43,y:35},{x:38,y:63},{x:66,y:35},{x:63,y:62},{x:93,y:91},{x:8,y:34},{x:8,y:43}]},
+23:{title:"FISHING ADVENTURE",imageA:"https://i.ibb.co/VWWHkCwq/18a.png",imageB:"https://i.ibb.co/Ck9PSJC/18b.png",differences:[{x:33,y:37},{x:34,y:60},{x:49,y:42},{x:9,y:79},{x:43,y:81}]}
+};
+
+const SAVE_KEY="findItGameSave_v4",pictureIds=["pictureA","pictureB"];
+const levelNumbers=Object.keys(levels).map(Number).sort((a,b)=>a-b);
+let currentLevel=null,currentIndex=-1,found=[],lives=3,hintsLeft=1,zoomed=false,gameOver=false,paused=false,imagesReady=false,hintTimer=null,feedbackTimers=[],finishTimer=null,imageLoadTimer=null,audioContext=null,muted=false,wakeLock=null,completed=[],unlockedLevels=new Set(),pendingRestore=null,finishing=false,adPending=false;
+
+function normalizeProgress(){
+ const valid=new Set(completed.filter(n=>levelNumbers.includes(n)));completed=[];unlockedLevels=new Set();if(!levelNumbers.length)return;unlockedLevels.add(levelNumbers[0]);
+ for(let i=0;i<levelNumbers.length;i++){const n=levelNumbers[i];if(i>0){if(!completed.includes(levelNumbers[i-1]))break;unlockedLevels.add(n)}if(valid.has(n))completed.push(n);else break}
+}
+function unlockNextLevel(level){const i=levelNumbers.indexOf(level),next=levelNumbers[i+1];if(i>=0&&completed.includes(level)&&next!==undefined)unlockedLevels.add(next)}
+function loadSave(){
+ let s={};try{s=JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")}catch(e){}
+ muted=s.muted===true;completed=Array.isArray(s.completed)?s.completed.map(Number):[];normalizeProgress();pendingRestore=null;
+ if(s.session&&typeof s.session==="object"){const v=s.session,n=Number(v.level);if(levelNumbers.includes(n)&&unlockedLevels.has(n)&&!completed.includes(n)&&Array.isArray(v.found)){pendingRestore={level:n,found:[...new Set(v.found)].filter(i=>Number.isInteger(i)&&i>=0&&i<levels[n].differences.length),lives:Math.max(1,Math.min(3,Number(v.lives)||3)),hints:Math.max(0,Math.min(1,Number(v.hints)||0))}}}
+ updateSoundButton();saveGame()
+}
+function saveGame(){
+ normalizeProgress();let session=null;if(currentLevel!==null&&levels[currentLevel]&&!gameOver&&!completed.includes(currentLevel))session={level:currentLevel,found,lives,hints:hintsLeft};
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({completed,unlockedLevels:[...unlockedLevels],muted,session}))}catch(e){console.warn("Save unavailable",e)}
+}
+function showScreen(id,push=true){
+ const target=document.getElementById(id);if(!target)return;const current=document.querySelector(".screen.active");if(current&&current.id===id)return;
+ if(finishTimer&&id!=="resultScreen"){clearTimeout(finishTimer);finishTimer=null}
+ document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));target.classList.add("active");closePauseModal();if(push)history.pushState({screen:id},"","#"+id);
+ if(id==="levelScreen")renderLevels();if(id==="gameScreen")requestWakeLock();else releaseWakeLock()
+}
+function handleBack(){if(document.getElementById("pauseModal").classList.contains("show")){resumeGame();return}const c=document.querySelector(".screen.active");if(c&&c.id==="gameScreen"){saveGame();showScreen("levelScreen")}else showScreen("homeScreen")}
+history.replaceState({screen:"homeScreen"},"",location.pathname+location.search);
+window.addEventListener("popstate",e=>{if(document.getElementById("pauseModal").classList.contains("show")){paused=false;closePauseModal();updateUI();requestWakeLock();history.pushState({screen:"gameScreen"},"","#gameScreen");return}paused=false;closePauseModal();showScreen(e.state&&e.state.screen?e.state.screen:"homeScreen",false)});
+function renderLevels(){
+ const list=document.getElementById("levelList");list.innerHTML="";const total=levelNumbers.length,uc=levelNumbers.filter(n=>unlockedLevels.has(n)).length;
+ document.getElementById("unlockText").textContent=uc+" / "+total;document.getElementById("completedText").textContent=completed.length+" / "+total;document.getElementById("levelProgressFill").style.width=uc/Math.max(1,total)*100+"%";
+ levelNumbers.forEach(n=>{const d=levels[n],u=unlockedLevels.has(n),done=completed.includes(n),card=document.createElement("div");card.className="level-card"+(u?"":" locked");const info=document.createElement("div");info.className="level-info";const title=document.createElement("strong");title.textContent="LEVEL "+n+" · "+d.title;const detail=document.createElement("p");detail.textContent=d.differences.length+" differences"+(done?" · ✓ COMPLETED":"");info.append(title,detail);const b=document.createElement("button");b.textContent=!u?"🔒 LOCKED":done?"REPLAY":"PLAY";b.disabled=!u;b.onclick=()=>{if(u)startLevel(n)};card.append(info,b);list.append(card)})
+}
+function showInstructions(){alert("HOW TO PLAY\n\n1. Compare Picture A and Picture B.\n2. Tap a difference in either picture.\n3. Find all differences to win.\n4. You have 3 lives.\n5. You get 1 free hint per level.\n6. Watch a rewarded ad to earn an extra hint (when ads are enabled in the Android app).\n7. Avoid incorrect taps.\n8. Complete each level to unlock the next.\n\nUse PAUSE to take a break!")}
+function clearTimers(){if(hintTimer){clearTimeout(hintTimer);hintTimer=null}if(finishTimer){clearTimeout(finishTimer);finishTimer=null}if(imageLoadTimer){clearTimeout(imageLoadTimer);imageLoadTimer=null}feedbackTimers.forEach(clearTimeout);feedbackTimers=[]}
+function resetState(){
+ clearTimers();found=[];lives=3;hintsLeft=1;zoomed=false;gameOver=false;paused=false;finishing=false;imagesReady=false;adPending=false;
+ pictureIds.forEach(id=>{const w=document.getElementById(id);w.querySelector(".picture-inner").style.transform="scale(1)";w.querySelector(".marker-layer").innerHTML=""});
+ document.getElementById("message").textContent="Tap the differences in either picture!";updateUI()
+}
+function startLevel(level,restore=false){
+ level=Number(level);if(!levels[level]||!levelNumbers.includes(level))return;if(!unlockedLevels.has(level)){alert("🔒 Complete the previous level first!");return}
+ currentLevel=level;currentIndex=levelNumbers.indexOf(level);resetState();
+ if(restore&&pendingRestore&&pendingRestore.level===level){found=[...pendingRestore.found];lives=pendingRestore.lives;hintsLeft=pendingRestore.hints}
+ pendingRestore=null;document.getElementById("levelTitle").textContent="LEVEL "+level;
+ pictureIds.forEach(id=>{const w=document.getElementById(id);w.style.aspectRatio="4 / 3";w.querySelector(".picture-inner").style.transform="scale(1)"});
+ showScreen("gameScreen");updateUI();loadLevelImages(levels[level]);saveGame()
+}
+function showImageError(loader){loader.innerHTML="";const m=document.createElement("span");m.style.color="#ff6577";m.textContent="Image could not load.";const b=document.createElement("button");b.className="retry-button";b.textContent="↻ RETRY IMAGES";b.onclick=retryImages;loader.append(m,b)}
+let imageLoadSession=0;
+function loadLevelImages(data){
+ const session=++imageLoadSession;if(imageLoadTimer)clearTimeout(imageLoadTimer);imagesReady=false;let loaded=0,failed=false;
+ const items=[{img:document.getElementById("imageA"),loader:document.getElementById("loaderA"),src:data.imageA},{img:document.getElementById("imageB"),loader:document.getElementById("loaderB"),src:data.imageB}];
+ items.forEach(v=>{v.img.onload=null;v.img.onerror=null;v.img.classList.remove("loaded");v.img.removeAttribute("src");v.loader.innerHTML='<div class="spinner"></div><span>Loading...</span>';v.loader.style.display="flex"});
+ function fail(v){if(session!==imageLoadSession)return;failed=true;imagesReady=false;showImageError(v.loader);document.getElementById("message").textContent="Image loading failed. Please retry.";updateUI()}
+ function success(v){if(session!==imageLoadSession||failed||v.img.classList.contains("loaded"))return;v.img.classList.add("loaded");v.loader.style.display="none";const w=v.img.closest(".picture-wrap");if(v.img.naturalWidth&&v.img.naturalHeight)w.style.aspectRatio=v.img.naturalWidth+" / "+v.img.naturalHeight;loaded++;if(loaded===2){clearTimeout(imageLoadTimer);imageLoadTimer=null;imagesReady=true;renderFoundMarkers();document.getElementById("message").textContent="Tap the differences in either picture!";updateUI();saveGame()}}
+ items.forEach(v=>{v.img.onload=()=>success(v);v.img.onerror=()=>fail(v);v.img.src=v.src});
+ imageLoadTimer=setTimeout(()=>{if(session!==imageLoadSession||loaded===2)return;items.forEach(v=>{if(!v.img.classList.contains("loaded"))fail(v)})},20000)
+}
+function retryImages(){if(currentLevel!==null)loadLevelImages(levels[currentLevel])}
+function renderFoundMarkers(){pictureIds.forEach(id=>{const layer=document.getElementById(id).querySelector(".marker-layer");layer.innerHTML="";found.forEach(i=>{const p=levels[currentLevel].differences[i];if(!p)return;const m=document.createElement("div");m.className="marker";m.style.left=p.x+"%";m.style.top=p.y+"%";layer.append(m)})})}
+function updateUI(){
+ if(currentLevel===null||!levels[currentLevel])return;const total=levels[currentLevel].differences.length;
+ document.getElementById("hearts").textContent=lives>0?"♥ ".repeat(lives).trim():"♡";document.getElementById("progressText").textContent=found.length+" / "+total;document.getElementById("progressFill").style.width=found.length/total*100+"%";
+ document.getElementById("hintCount").textContent="💡 FREE HINT ("+hintsLeft+")";
+ const b=document.getElementById("hintButton");b.textContent="💡 FREE HINT ("+hintsLeft+")";b.disabled=hintsLeft<=0||gameOver||paused||!imagesReady;
+ const ad=document.getElementById("watchHintButton");ad.disabled=gameOver||paused||!imagesReady||adPending
+}
+function getTapCoordinates(e,w){const r=w.getBoundingClientRect(),s=zoomed?1.25:1,vx=e.clientX-r.left,vy=e.clientY-r.top;return{x:((vx-r.width/2)/s+r.width/2)/r.width*100,y:((vy-r.height/2)/s+r.height/2)/r.height*100}}
+function handleTap(e){
+ if(gameOver||paused||!imagesReady||finishing)return;const wrap=e.currentTarget,p=getTapCoordinates(e,wrap);if(p.x<0||p.x>100||p.y<0||p.y>100)return;
+ const dif=levels[currentLevel].differences;let nearest=-1,dist=Infinity;dif.forEach((d,i)=>{const dx=(p.x-d.x)*.75,dy=p.y-d.y,v=Math.sqrt(dx*dx+dy*dy);if(v<dist){dist=v;nearest=i}});
+ if(nearest!==-1&&dist<=5.5&&found.includes(nearest))return;
+ if(nearest!==-1&&dist<=5.5){found.push(nearest);addMarker(nearest);removeHint();playSound("correct");document.getElementById("message").textContent="✓ Correct! Great job!";updateUI();saveGame();if(found.length===dif.length){finishing=true;gameOver=true;finishTimer=setTimeout(()=>{finishTimer=null;finishGame(true)},450)}}else wrongTap(p,wrap)
+}
+function addMarker(i){const p=levels[currentLevel].differences[i];pictureIds.forEach(id=>{const m=document.createElement("div");m.className="marker";m.style.left=p.x+"%";m.style.top=p.y+"%";document.getElementById(id).querySelector(".marker-layer").append(m)})}
+function triggerVibration(){if(!("vibrate"in navigator)||typeof navigator.vibrate!=="function")return false;try{return navigator.vibrate(160)!==false}catch(e){return false}}
+function wrongTap(p,w){
+ if(lives<=0||gameOver||paused)return;lives--;playSound("wrong");triggerVibration();const m=document.createElement("div");m.className="wrong-marker";m.textContent="✕";m.style.left=p.x+"%";m.style.top=p.y+"%";w.querySelector(".marker-layer").append(m);
+ const t=setTimeout(()=>{m.remove();feedbackTimers=feedbackTimers.filter(x=>x!==t)},1000);feedbackTimers.push(t);document.getElementById("message").textContent="✕ Wrong! Try again.";updateUI();saveGame();if(lives<=0){finishing=true;gameOver=true;finishTimer=setTimeout(()=>{finishTimer=null;finishGame(false)},450)}
+}
+function removeHint(){if(hintTimer){clearTimeout(hintTimer);hintTimer=null}pictureIds.forEach(id=>document.getElementById(id).querySelectorAll(".hint-ring").forEach(x=>x.remove()))}
+function showHintArea(){
+ const next=levels[currentLevel].differences.findIndex((_,i)=>!found.includes(i));if(next===-1)return false;removeHint();const p=levels[currentLevel].differences[next];
+ pictureIds.forEach(id=>{const r=document.createElement("div");r.className="hint-ring";r.style.left=p.x+"%";r.style.top=p.y+"%";document.getElementById(id).querySelector(".marker-layer").append(r)});
+ document.getElementById("message").textContent="💡 Look carefully at the flashing area!";hintTimer=setTimeout(()=>{removeHint();if(!gameOver&&!paused)document.getElementById("message").textContent="Hint expired! Keep looking."},3000);return true
+}
+function useHint(){if(gameOver||paused||!imagesReady||hintsLeft<=0)return;if(showHintArea()){hintsLeft--;updateUI();saveGame()}}
+/* The Android app must call window.onRewardedHintResult(true) ONLY after AdMob confirms the reward. */
+function watchAdForHint(){
+ if(gameOver||paused||!imagesReady||adPending)return;
+ if(window.AndroidAds&&typeof window.AndroidAds.showRewardedHint==="function"){
+  adPending=true;updateUI();document.getElementById("message").textContent="Loading rewarded ad...";
+  try{window.AndroidAds.showRewardedHint()}catch(e){adPending=false;updateUI();document.getElementById("message").textContent="Rewarded ad is unavailable right now."}
+ }else{
+  document.getElementById("message").textContent="Rewarded ads will work after AdMob is connected in the Android app."
+ }
+}
+window.onRewardedHintResult=function(success){
+ adPending=false;
+ if(success===true&&!gameOver&&!paused&&imagesReady){
+  if(showHintArea()){document.getElementById("message").textContent="🎉 Reward earned! Your extra hint is ready.";saveGame()}
+ }else if(success!==true){
+  document.getElementById("message").textContent="Ad not completed. No extra hint was added."
+ }
+ updateUI()
+};
+function toggleZoom(){if(gameOver||paused||!imagesReady)return;zoomed=!zoomed;pictureIds.forEach(id=>document.getElementById(id).querySelector(".picture-inner").style.transform=zoomed?"scale(1.25)":"scale(1)")}
+function resetLevel(){if(currentLevel!==null)startLevel(currentLevel)}
+function pauseGame(){if(gameOver||paused)return;paused=true;document.getElementById("pauseModal").classList.add("show");updateUI();saveGame();releaseWakeLock()}
+function resumeGame(){if(!paused)return;paused=false;closePauseModal();updateUI();requestWakeLock();saveGame()}
+function closePauseModal(){document.getElementById("pauseModal").classList.remove("show")}
+function restartFromPause(){closePauseModal();paused=false;startLevel(currentLevel)}
+function leavePausedGame(){paused=false;closePauseModal();saveGame();showScreen("levelScreen")}
+function playSound(type){
+ if(muted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioContext)audioContext=new AC();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime;
+ function tone(f,s,d,w="sine"){const o=audioContext.createOscillator(),g=audioContext.createGain();o.type=w;o.frequency.setValueAtTime(f,now+s);g.gain.setValueAtTime(.0001,now+s);g.gain.exponentialRampToValueAtTime(.16,now+s+.02);g.gain.exponentialRampToValueAtTime(.0001,now+s+d);o.connect(g);g.connect(audioContext.destination);o.start(now+s);o.stop(now+s+d+.03)}
+ if(type==="correct"){tone(660,0,.12);tone(880,.1,.16)}if(type==="wrong")tone(190,0,.16,"triangle");if(type==="win"){tone(523,0,.2);tone(659,.17,.2);tone(784,.34,.2);tone(1046,.51,.35)}if(type==="lose"){tone(330,0,.2);tone(247,.2,.35)}
+ }catch(e){console.warn("Audio unavailable",e)}
+}
+function toggleMute(){muted=!muted;updateSoundButton();saveGame()}
+function updateSoundButton(){const b=document.getElementById("soundButton");if(b)b.textContent=muted?"🔇":"🔊"}
+function finishGame(won){
+ if(!gameOver)return;clearTimers();const nb=document.getElementById("nextButton");
+ if(won){if(!completed.includes(currentLevel))completed.push(currentLevel);normalizeProgress();unlockNextLevel(currentLevel);saveGame();const stars=lives===3?3:lives===2?2:1;
+ document.getElementById("resultIcon").textContent="🏆";document.getElementById("resultTitle").textContent="LEVEL COMPLETED!";document.getElementById("starDisplay").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+ document.getElementById("resultText").textContent="Fantastic! You found all "+levels[currentLevel].differences.length+" differences in "+levels[currentLevel].title+"! You earned "+stars+" stars.";
+ nb.style.display="block";nb.textContent=levelNumbers[currentIndex+1]!==undefined?"NEXT LEVEL →":"LEVEL SELECT";playSound("win");createConfetti()
+ }else{document.getElementById("resultIcon").textContent="💔";document.getElementById("resultTitle").textContent="GAME OVER";document.getElementById("starDisplay").textContent="☆☆☆";document.getElementById("resultText").textContent="You ran out of lives. Try again and find all differences!";nb.style.display="none";playSound("lose")}
+ paused=false;saveGame();showScreen("resultScreen")
+}
+function playNext(){const n=levelNumbers[currentIndex+1];if(n!==undefined&&unlockedLevels.has(n))startLevel(n);else showScreen("levelScreen")}
+function createConfetti(){const colors=["#ffca55","#42d69b","#ff6577","#70a8ff","#d68cff"];for(let i=0;i<55;i++){const p=document.createElement("div");p.className="confetti";p.style.left=Math.random()*100+"vw";p.style.background=colors[Math.floor(Math.random()*colors.length)];p.style.animationDelay=Math.random()*1.2+"s";document.body.append(p);setTimeout(()=>p.remove(),4000)}}
+async function requestWakeLock(){if(!("wakeLock"in navigator)||paused||document.visibilityState!=="visible")return;try{if(wakeLock&&!wakeLock.released)return;wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}catch(e){console.warn("Wake Lock unavailable",e)}}
+async function releaseWakeLock(){if(!wakeLock)return;const l=wakeLock;wakeLock=null;try{await l.release()}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&document.getElementById("gameScreen").classList.contains("active")&&!paused)requestWakeLock()});
+function openPrivacy(){document.getElementById("privacyModal").classList.add("show")}
+function closePrivacy(){document.getElementById("privacyModal").classList.remove("show")}
+function resetProgress(){
+ if(!confirm("Are you sure?\n\nAll completed and unlocked levels will reset."))return;
+ completed=[];unlockedLevels=new Set([levelNumbers[0]]);pendingRestore=null;currentLevel=null;found=[];lives=3;hintsLeft=1;gameOver=false;finishing=false;paused=false;adPending=false;clearTimers();saveGame();renderLevels();alert("Your game progress has been reset!")
+}
+pictureIds.forEach(id=>document.getElementById(id).addEventListener("click",handleTap));
+document.getElementById("privacyModal").addEventListener("click",e=>{if(e.target.id==="privacyModal")closePrivacy()});
+document.getElementById("pauseModal").addEventListener("click",e=>{if(e.target.id==="pauseModal")resumeGame()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("privacyModal").classList.contains("show")){closePrivacy();return}if(document.getElementById("pauseModal").classList.contains("show")){resumeGame();return}handleBack()}});
+loadSave();renderLevels();
+if(pendingRestore){const n=pendingRestore.level;if(confirm("Continue your previous game?\n\nLevel "+n+"\nFound differences: "+pendingRestore.found.length))startLevel(n,true);else{pendingRestore=null;saveGame()}}
+</script>
+</body>
+</html>
