@@ -24,10 +24,7 @@ jobs:
 
       - name: Setup Clean Project
         run: |
-          mkdir -p app/src/main/java/com/bhomaram/findit
-          mkdir -p app/src/main/assets
-          mkdir -p app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi
-
+          mkdir -p app/src/main/java/com/bhomaram/findit app/src/main/assets app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi
           if [ -f "play_store_512.png" ]; then
             sudo apt-get update && sudo apt-get install -y imagemagick
             convert play_store_512.png -resize 48x48 app/src/main/res/mipmap-mdpi/ic_launcher.png
@@ -36,62 +33,22 @@ jobs:
             convert play_store_512.png -resize 144x144 app/src/main/res/mipmap-xxhdpi/ic_launcher.png
             convert play_store_512.png -resize 192x192 app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           fi
-
           if [ -f "index.html" ]; then
-            cp -r *.html app/src/main/assets/ 2>/dev/null || true
-            cp -r *.js app/src/main/assets/ 2>/dev/null || true
-            cp -r *.css app/src/main/assets/ 2>/dev/null || true
-            cp -r *.png *.jpg *.jpeg *.webp *.mp3 *.wav app/src/main/assets/ 2>/dev/null || true
+            cp -r *.html *.js *.css *.png *.jpg *.jpeg *.webp *.mp3 *.wav app/src/main/assets/ 2>/dev/null || true
             [ -d "images" ] && cp -r images app/src/main/assets/
             [ -d "assets" ] && cp -r assets/* app/src/main/assets/ 2>/dev/null || true
           fi
-
-          cat << 'EOF' > settings.gradle
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "FindItGame"
-          include ':app'
-          EOF
-
-          cat << 'EOF' > build.gradle
-          plugins {
-              id 'com.android.application' version '8.7.2' apply false
-          }
-          EOF
-
+          printf 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "FindItGame"\ninclude ":app"\n' > settings.gradle
+          printf 'plugins { id "com.android.application" version "8.7.2" apply false }\n' > build.gradle
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="android.permission.VIBRATE" />
-              <application
-                  android:allowBackup="true"
-                  android:hardwareAccelerated="true"
-                  android:icon="@mipmap/ic_launcher"
-                  android:label="Spot It! - Hidden Difference"
-                  android:theme="@style/Theme.AppCompat.NoActionBar"
-                  android:usesCleartextTraffic="true">
-                  <meta-data
-                      android:name="com.google.android.gms.ads.APPLICATION_ID"
-                      android:value="ca-app-pub-3315063551200886~6837056725" />
-                  <activity
-                      android:name=".MainActivity"
-                      android:configChanges="orientation|screenSize|keyboardHidden"
-                      android:exported="true"
-                      android:screenOrientation="portrait">
+              <application android:allowBackup="true" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher" android:label="Spot It! - Hidden Difference" android:theme="@style/Theme.AppCompat.NoActionBar" android:usesCleartextTraffic="true">
+                  <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3315063551200886~6837056725" />
+                  <activity android:name=".MainActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true" android:screenOrientation="portrait">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
@@ -100,132 +57,58 @@ jobs:
               </application>
           </manifest>
           EOF
-
           cat << 'EOF' > app/build.gradle
-          plugins {
-              id 'com.android.application'
-          }
+          plugins { id 'com.android.application' }
           android {
               namespace 'com.bhomaram.findit'
               compileSdk 35
-              defaultConfig {
-                  applicationId "com.bhomaram.findit"
-                  minSdk 23
-                  targetSdk 35
-                  versionCode 1
-                  versionName "1.0"
-              }
-              buildTypes {
-                  release {
-                      minifyEnabled false
-                  }
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
+              defaultConfig { applicationId "com.bhomaram.findit"; minSdk 23; targetSdk 35; versionCode 1; versionName "1.0" }
+              buildTypes { release { minifyEnabled false } }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
-          dependencies {
-              implementation 'androidx.appcompat:appcompat:1.7.0'
-              implementation 'androidx.work:work-runtime:2.9.1'
-              implementation 'com.google.android.gms:play-services-ads:23.6.0'
-          }
+          dependencies { implementation 'androidx.appcompat:appcompat:1.7.0'; implementation 'androidx.work:work-runtime:2.9.1'; implementation 'com.google.android.gms:play-services-ads:23.6.0' }
           EOF
-
           cat << 'EOF' > app/src/main/java/com/bhomaram/findit/MainActivity.java
           package com.bhomaram.findit;
-
-          import android.os.Bundle;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.view.Gravity;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.widget.FrameLayout;
-          import androidx.annotation.NonNull;
-          import androidx.appcompat.app.AppCompatActivity;
-          import com.google.android.gms.ads.AdRequest;
-          import com.google.android.gms.ads.AdSize;
-          import com.google.android.gms.ads.AdView;
-          import com.google.android.gms.ads.LoadAdError;
-          import com.google.android.gms.ads.MobileAds;
-          import com.google.android.gms.ads.rewarded.RewardedAd;
-          import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
-
+          import android.os.*; import android.view.Gravity; import android.webkit.*; import android.widget.FrameLayout;
+          import androidx.annotation.NonNull; import androidx.appcompat.app.AppCompatActivity;
+          import com.google.android.gms.ads.*; import com.google.android.gms.ads.rewarded.*;
           public class MainActivity extends AppCompatActivity {
-              private WebView webView;
-              private RewardedAd rewardedAd;
+              private WebView webView; private RewardedAd rewardedAd;
               private final String BANNER_ID = "ca-app-pub-3315063551200886/1030517075";
               private final String REWARDED_ID = "ca-app-pub-3315063551200886/8525863716";
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
+              @Override protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  FrameLayout root = new FrameLayout(this);
-                  webView = new WebView(this);
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setAllowFileAccess(true);
-                  settings.setMediaPlaybackRequiresUserGesture(false);
-                  webView.setWebViewClient(new WebViewClient());
-                  webView.addJavascriptInterface(new AdBridge(), "AndroidAds");
-                  webView.loadUrl("file:///android_asset/index.html");
-                  root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
-                  setContentView(root);
+                  FrameLayout root = new FrameLayout(this); webView = new WebView(this);
+                  WebSettings s = webView.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(true); s.setMediaPlaybackRequiresUserGesture(false);
+                  webView.setWebViewClient(new WebViewClient()); webView.addJavascriptInterface(new AdBridge(), "AndroidAds");
+                  webView.loadUrl("file:///android_asset/index.html"); root.addView(webView, new FrameLayout.LayoutParams(-1, -1)); setContentView(root);
                   new Handler(Looper.getMainLooper()).postDelayed(() -> initAds(root), 1500);
               }
-
               private void initAds(FrameLayout root) {
-                  try {
-                      MobileAds.initialize(this, status -> loadRewardedAd());
-                      AdView adView = new AdView(this);
-                      adView.setAdUnitId(BANNER_ID);
-                      adView.setAdSize(AdSize.BANNER);
-                      adView.loadAd(new AdRequest.Builder().build());
-                      FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-                      root.addView(adView, bp);
-                  } catch (Throwable ignored) {}
+                  try { MobileAds.initialize(this, status -> loadRewardedAd()); AdView adView = new AdView(this); adView.setAdUnitId(BANNER_ID); adView.setAdSize(AdSize.BANNER); adView.loadAd(new AdRequest.Builder().build()); root.addView(adView, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL)); } catch (Throwable ignored) {}
               }
-
               private void loadRewardedAd() {
-                  try {
-                      RewardedAd.load(this, REWARDED_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
-                          @Override public void onAdLoaded(@NonNull RewardedAd ad) { rewardedAd = ad; }
-                          @Override public void onAdFailedToLoad(@NonNull LoadAdError error) { rewardedAd = null; }
-                      });
-                  } catch (Throwable ignored) {}
+                  try { RewardedAd.load(this, REWARDED_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() { @Override public void onAdLoaded(@NonNull RewardedAd ad) { rewardedAd = ad; } @Override public void onAdFailedToLoad(@NonNull LoadAdError error) { rewardedAd = null; } }); } catch (Throwable ignored) {}
               }
-
               public class AdBridge {
-                  @JavascriptInterface
-                  public void showRewardedHint() {
-                      runOnUiThread(() -> {
-                          if (rewardedAd != null) {
-                              rewardedAd.show(MainActivity.this, r -> webView.evaluateJavascript("window.onRewardedHintResult(true);", null));
-                              rewardedAd = null;
-                              loadRewardedAd();
-                          } else {
-                              loadRewardedAd();
-                              webView.evaluateJavascript("window.onRewardedHintResult(false);", null);
-                          }
-                      });
-                  }
+                  @JavascriptInterface public void showRewardedHint() { runOnUiThread(() -> { if (rewardedAd != null) { rewardedAd.show(MainActivity.this, r -> webView.evaluateJavascript("window.onRewardedHintResult(true);", null)); rewardedAd = null; loadRewardedAd(); } else { loadRewardedAd(); webView.evaluateJavascript("window.onRewardedHintResult(false);", null); } }); }
               }
-
-              @Override
-              public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) webView.goBack();
-                  else super.onBackPressed();
-              }
+              @Override public void onBackPressed() { if (webView != null && webView.canGoBack()) webView.goBack(); else super.onBackPressed(); }
           }
           EOF
 
       - name: Create Release Keystore
-        run: |
-          keytool -genkeypair -v -keystore release.keystore -alias finditkey -keyalg RSA -keysize 2048 -validity 10000 -storepass FindIt2026 -keypass FindIt2026 -dname "CN=Bhoma Ram, OU=Dev, O=FindIt, L=Jaipur, S=Rajasthan, C=IN"
+        run: keytool -genkeypair -v -keystore release.keystore -alias finditkey -keyalg RSA -keysize 2048 -validity 10000 -storepass FindIt2026 -keypass FindIt2026 -dname "CN=Bhoma Ram, OU=Dev, O=FindIt, L=Jaipur, S=Rajasthan, C=IN"
 
       - name: Build Signed AAB & APK
-        run: |
+        run: gradle bundleRelease assembleRelease -Pandroid.injected.signing.store.file=$PWD/release.keystore -Pandroid.injected.signing.store.password=FindIt2026 -Pandroid.injected.signing.key.alias=finditkey -Pandroid.injected.signing.key.password=FindIt2026
+
+      - name: Upload Play Store AAB & Keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayStore-FindIt-Files
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/apk/release/app-release.apk
+            release.keystore
