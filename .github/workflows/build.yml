@@ -40,63 +40,9 @@ jobs:
           fi
           printf 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "FindItGame"\ninclude ":app"\n' > settings.gradle
           printf 'plugins { id "com.android.application" version "8.7.2" apply false }\n' > build.gradle
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.VIBRATE" />
-              <application android:allowBackup="true" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher" android:label="Spot It! - Hidden Difference" android:theme="@style/Theme.AppCompat.NoActionBar" android:usesCleartextTraffic="true">
-                  <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3315063551200886~6837056725" />
-                  <activity android:name=".MainActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true" android:screenOrientation="portrait">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-          cat << 'EOF' > app/build.gradle
-          plugins { id 'com.android.application' }
-          android {
-              namespace 'com.bhomaram.findit'
-              compileSdk 35
-              defaultConfig { applicationId "com.bhomaram.findit"; minSdk 23; targetSdk 35; versionCode 1; versionName "1.0" }
-              buildTypes { release { minifyEnabled false } }
-              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-          }
-          dependencies { implementation 'androidx.appcompat:appcompat:1.7.0'; implementation 'androidx.work:work-runtime:2.9.1'; implementation 'com.google.android.gms:play-services-ads:23.6.0' }
-          EOF
-          cat << 'EOF' > app/src/main/java/com/bhomaram/findit/MainActivity.java
-          package com.bhomaram.findit;
-          import android.os.*; import android.view.Gravity; import android.webkit.*; import android.widget.FrameLayout;
-          import androidx.annotation.NonNull; import androidx.appcompat.app.AppCompatActivity;
-          import com.google.android.gms.ads.*; import com.google.android.gms.ads.rewarded.*;
-          public class MainActivity extends AppCompatActivity {
-              private WebView webView; private RewardedAd rewardedAd;
-              private final String BANNER_ID = "ca-app-pub-3315063551200886/1030517075";
-              private final String REWARDED_ID = "ca-app-pub-3315063551200886/8525863716";
-              @Override protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  FrameLayout root = new FrameLayout(this); webView = new WebView(this);
-                  WebSettings s = webView.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(true); s.setMediaPlaybackRequiresUserGesture(false);
-                  webView.setWebViewClient(new WebViewClient()); webView.addJavascriptInterface(new AdBridge(), "AndroidAds");
-                  webView.loadUrl("file:///android_asset/index.html"); root.addView(webView, new FrameLayout.LayoutParams(-1, -1)); setContentView(root);
-                  new Handler(Looper.getMainLooper()).postDelayed(() -> initAds(root), 1500);
-              }
-              private void initAds(FrameLayout root) {
-                  try { MobileAds.initialize(this, status -> loadRewardedAd()); AdView adView = new AdView(this); adView.setAdUnitId(BANNER_ID); adView.setAdSize(AdSize.BANNER); adView.loadAd(new AdRequest.Builder().build()); root.addView(adView, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL)); } catch (Throwable ignored) {}
-              }
-              private void loadRewardedAd() {
-                  try { RewardedAd.load(this, REWARDED_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() { @Override public void onAdLoaded(@NonNull RewardedAd ad) { rewardedAd = ad; } @Override public void onAdFailedToLoad(@NonNull LoadAdError error) { rewardedAd = null; } }); } catch (Throwable ignored) {}
-              }
-              public class AdBridge {
-                  @JavascriptInterface public void showRewardedHint() { runOnUiThread(() -> { if (rewardedAd != null) { rewardedAd.show(MainActivity.this, r -> webView.evaluateJavascript("window.onRewardedHintResult(true);", null)); rewardedAd = null; loadRewardedAd(); } else { loadRewardedAd(); webView.evaluateJavascript("window.onRewardedHintResult(false);", null); } }); }
-              }
-              @Override public void onBackPressed() { if (webView != null && webView.canGoBack()) webView.goBack(); else super.onBackPressed(); }
-          }
-          EOF
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://android.com">\n<uses-permission android:name="android.permission.INTERNET" />\n<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n<uses-permission android:name="android.permission.VIBRATE" />\n<application android:allowBackup="true" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher" android:label="Spot It! - Hidden Difference" android:theme="@style/Theme.AppCompat.NoActionBar" android:usesCleartextTraffic="true">\n<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3315063551200886~6837056725" />\n<activity android:name=".MainActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true" android:screenOrientation="portrait">\n<intent-filter>\n<action android:name="android.intent.action.MAIN" />\n<category android:name="android.intent.category.LAUNCHER" />\n</intent-filter>\n</activity>\n</application>\n</manifest>\n' > app/src/main/AndroidManifest.xml
+          printf 'plugins { id "com.android.application" }\nandroid {\nnamespace "com.bhomaram.findit"\ncompileSdk 35\ndefaultConfig { applicationId "com.bhomaram.findit"; minSdk 23; targetSdk 35; versionCode 1; versionName "1.0" }\nbuildTypes { release { minifyEnabled false } }\ncompileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }\n}\ndependencies { implementation "androidx.appcompat:appcompat:1.7.0"; implementation "androidx.work:work-runtime:2.9.1"; implementation "com.google.android.gms:play-services-ads:23.6.0" }\n' > app/build.gradle
+          printf 'package com.bhomaram.findit;\nimport android.os.*;\nimport android.view.Gravity;\nimport android.webkit.*;\nimport android.widget.FrameLayout;\nimport androidx.annotation.NonNull;\nimport androidx.appcompat.app.AppCompatActivity;\nimport com.google.android.gms.ads.*;\nimport com.google.android.gms.ads.rewarded.*;\npublic class MainActivity extends AppCompatActivity {\nprivate WebView webView;\nprivate RewardedAd rewardedAd;\nprivate final String BANNER_ID = "ca-app-pub-3315063551200886/1030517075";\nprivate final String REWARDED_ID = "ca-app-pub-3315063551200886/8525863716";\n@Override protected void onCreate(Bundle savedInstanceState) {\nsuper.onCreate(savedInstanceState);\nFrameLayout root = new FrameLayout(this);\nwebView = new WebView(this);\nWebSettings s = webView.getSettings();\ns.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(true); s.setMediaPlaybackRequiresUserGesture(false);\nwebView.setWebViewClient(new WebViewClient());\nwebView.addJavascriptInterface(new AdBridge(), "AndroidAds");\nwebView.loadUrl("file:///android_asset/index.html");\nroot.addView(webView, new FrameLayout.LayoutParams(-1, -1));\nsetContentView(root);\nnew Handler(Looper.getMainLooper()).postDelayed(() -> initAds(root), 1500);\n}\nprivate void initAds(FrameLayout root) {\ntry { MobileAds.initialize(this, status -> loadRewardedAd()); AdView adView = new AdView(this); adView.setAdUnitId(BANNER_ID); adView.setAdSize(AdSize.BANNER); adView.loadAd(new AdRequest.Builder().build()); root.addView(adView, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL)); } catch (Throwable ignored) {}\n}\nprivate void loadRewardedAd() {\ntry { RewardedAd.load(this, REWARDED_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() { @Override public void onAdLoaded(@NonNull RewardedAd ad) { rewardedAd = ad; } @Override public void onAdFailedToLoad(@NonNull LoadAdError error) { rewardedAd = null; } }); } catch (Throwable ignored) {}\n}\npublic class AdBridge {\n@JavascriptInterface public void showRewardedHint() { runOnUiThread(() -> { if (rewardedAd != null) { rewardedAd.show(MainActivity.this, r -> webView.evaluateJavascript("window.onRewardedHintResult(true);", null)); rewardedAd = null; loadRewardedAd(); } else { loadRewardedAd(); webView.evaluateJavascript("window.onRewardedHintResult(false);", null); } }); }\n}\n@Override public void onBackPressed() { if (webView != null && webView.canGoBack()) webView.goBack(); else super.onBackPressed(); }\n}\n' > app/src/main/java/com/bhomaram/findit/MainActivity.java
 
       - name: Create Release Keystore
         run: keytool -genkeypair -v -keystore release.keystore -alias finditkey -keyalg RSA -keysize 2048 -validity 10000 -storepass FindIt2026 -keypass FindIt2026 -dname "CN=Bhoma Ram, OU=Dev, O=FindIt, L=Jaipur, S=Rajasthan, C=IN"
