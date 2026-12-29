@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy - FIND IT!</title>
+  <style>body{font-family:sans-serif;padding:20px;line-height:1.6;max-width:700px;margin:auto;}</style>
+</head>
+<body>
+  <h2>Privacy Policy for FIND IT! - Spot the Difference</h2>
+  <p>This game provides a spot-the-difference experience.</p>
+  <p><strong>Personal Information:</strong><br>The basic game does not intentionally collect personal information.</p>
+  <p><strong>Game Data:</strong><br>Game progress and sound settings are stored locally using browser localStorage.</p>
+  <p><strong>Internet:</strong><br>Images may load from external URLs. Offline use requires locally available images or suitable caching.</p>
+  <p><strong>Third-Party Services & Advertisements:</strong><br>This app uses Google AdMob to display advertisements. AdMob may collect and use certain device identifiers (such as the Google Advertising ID) and usage data to provide ads.</p>
+  <p><strong>Developer:</strong><br>BHOMA RAM</p>
+  <p><strong>Contact:</strong><br>bhomabmr2006@gmail.com</p>
+</body>
+</html>
